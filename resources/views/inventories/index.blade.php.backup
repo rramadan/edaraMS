@@ -1,0 +1,5 @@
+@extends('layouts.app')
+
+@push('styles')
+<style> /* Full original CSS content here - backup */ </style>
+

@@ -1,0 +1,155 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">تفاصيل فاتورة البيع: {{ $salesInvoice->invoice_number }}</h3>
+                    <div class="float-right">
+                        <a href="{{ route('sales-invoices.edit', $salesInvoice) }}" class="btn btn-warning">تعديل</a>
+                        <a href="{{ route('sales-returns.create-from-invoice', $salesInvoice) }}" class="btn btn-sm" style="background-color: #ff9800; color: white; border-color: #ff9800;">
+                            <i class="fas fa-undo"></i> مرتجع الفاتورة
+                        </a>
+                        <a href="{{ route('sales-invoices.index') }}" class="btn btn-secondary">العودة</a>
+                        <a href="{{ route('sales-invoices.print', $salesInvoice) }}" class="btn btn-info" target="_blank">طباعة</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>معلومات الفاتورة</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>رقم الفاتورة:</th>
+                                    <td>{{ $salesInvoice->invoice_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>الفرع:</th>
+                                    <td>{{ $salesInvoice->branch?->name ?? 'غير محدد' }}</td>
+</xai:function_call >
+
+<xai:function_call name="edit_file">
+<parameter name="path">resources/views/sales-invoices/show.blade.php
+                                </tr>
+                                <tr>
+                                    <th>الموظف:</th>
+                                    <td>{{ $salesInvoice->employee?->user?->name ?? 'غير محدد' }}</td>
+</xai:function_call >
+
+<xai:function_call name="edit_file">
+<parameter name="path">resources/views/sales-invoices/show.blade.php
+                                </tr>
+                                <tr>
+                                    <th>العميل:</th>
+                                    <td>{{ $salesInvoice->customer ? $salesInvoice->customer->name : 'بدون عميل' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>طريقة الدفع:</th>
+                                    <td>{{ $salesInvoice->payment_method == 'cash' ? 'نقدي' : ($salesInvoice->payment_method == 'electronic' ? 'إلكتروني' : 'قسط') }}</td>
+                                </tr>
+                            <tr>
+                                    <th>الحالة:</th>
+                                    <td>
+                                        @if($salesInvoice->status == 'pending')
+                                            <span class="badge badge-warning text-dark">معلق</span>
+                                        @elseif($salesInvoice->status == 'paid')
+                                            <span class="badge badge-success text-dark">مدفوع</span>
+                                        @elseif($salesInvoice->status == 'cancelled')
+                                            <span class="badge badge-danger text-dark">ملغي</span>
+                                        @else
+                                            <span class="badge badge-secondary text-dark">{{ $salesInvoice->status }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @if($salesInvoice->customer && $salesInvoice->prior_debt > 0)
+                                <tr>
+                                    <th>المديونية قبل الفاتورة:</th>
+                                    <td>{{ number_format($salesInvoice->prior_debt, 2) }} ج.م.</td>
+                                </tr>
+                                @if($salesInvoice->prior_debt_payment > 0)
+                                <tr>
+                                    <th>دفع من المديونية السابقة:</th>
+                                    <td>{{ number_format($salesInvoice->prior_debt_payment, 2) }} ج.م.</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <th>المديونية الجديدة:</th>
+                                    <td class="text-danger">{{ number_format($salesInvoice->prior_debt - $salesInvoice->prior_debt_payment + $salesInvoice->remaining_balance, 2) }} ج.م.</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <th>تاريخ الإنشاء:</th>
+                                    <td>{{ $salesInvoice->created_at->format('Y-m-d H:i') }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>المبالغ</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>الخصم:</th>
+                                    <td>{{ number_format($salesInvoice->discount, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <th>الضريبة:</th>
+                                    <td>{{ number_format($salesInvoice->tax, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <th>الإجمالي:</th>
+                                    <td><strong>{{ number_format($salesInvoice->total, 2) }}</strong></td>
+                                </tr>
+                                @if($salesInvoice->payment_method != 'cash' && $salesInvoice->payment_method != 'electronic')
+                                <tr>
+                                    <th>المبلغ المدفوع:</th>
+                                    <td>{{ number_format($salesInvoice->payment_amount, 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <th>المبلغ المتبقي:</th>
+                                    <td>{{ number_format($salesInvoice->remaining_balance, 2) }}</td>
+                                </tr>
+                                @endif
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5>عناصر الفاتورة</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية</th>
+                                    <th>السعر</th>
+                                    <th>الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($salesInvoice->items as $item)
+                                    <tr>
+                                        <td>{{ $item->inventory?->name ?? 'منتج غير متوفر' }}</td>
+</xai:function_call >
+
+<xai:function_call name="edit_file">
+<parameter name="path">c:/xampp/htdocs/edaraMS/TODO.md
+                                        <td>{{ $item->quantity }}</td>
+                                        <td>{{ number_format($item->price, 2) }}</td>
+                                        <td>{{ number_format($item->total, 2) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center">لا توجد عناصر</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
