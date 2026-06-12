@@ -1,2 +1,19 @@
-[variables]
-RAILPACK_PHP_EXTENSIONS = "gd"
+[providers.php]
+version = "8.2"
+extensions = [
+  "gd",
+  "mbstring",
+  "pdo",
+  "pdo_mysql",
+  "tokenizer",
+  "xml",
+  "ctype",
+  "json",
+  "bcmath",
+  "fileinfo",
+  "openssl",
+  "zip"
+]
+
+[providers.php.extensionOptions.gd]
+configureOptions = "--with-freetype --with-jpeg"
