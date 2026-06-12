@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.railway.app/railway.json",
+  "build": {
+    "builder": "RAILPACK"
+  },
+  "config": {
+    "providers": {
+      "php": {
+        "version": "8.2",
+        "extensions": [
+          "gd",
+          "mbstring",
+          "pdo",
+          "pdo_mysql",
+          "tokenizer",
+          "xml",
+          "ctype",
+          "json",
+          "bcmath",
+          "fileinfo",
+          "openssl",
+          "zip"
+        ],
+        "extensionOptions": {
+          "gd": {
+            "configureOptions": "--with-freetype --with-jpeg"
+          }
+        }
+      }
+    }
+  }
+}
